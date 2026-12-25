@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap');
+
+:root {
+    --admin-color: #1E293B;
+    --manager-color: #4F46E5;
+    --user-color: #15418f;
+}
+
+* {
+    font-family: Outfit;
+    scroll-behavior: smooth;
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body {
+    min-height: 100vh;
+    background-image: url("./assets/dashboard-background.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+body .admin-heading {
+    color: var(--admin-color);
+}
+body .manager-heading {
+    color: var(--manager-color);
+}
+body .user-heading {
+    color: var(--user-color);
+}
+
+div .form-control:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+
+
+/* Navbar */
+.admin-nav {
+    background-color: var(--admin-color);
+}
+.manager-nav {
+    background-color: var(--manager-color);
+}
+.user-nav {
+    background-color: var(--user-color);
+}
+.navbar .navbar-nav .nav-item a {
+    font-weight: 500;
+    color: white;
+}
+.navbar .navbar-nav .nav-item .active {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.navbar .navbar-nav .nav-item a:hover {
+    color: #0dcaf0;
+    transition: color 0.7s ease;
+}
+
+/* Home Page */
+
+.home-page {
+    min-height: 80vh;
+}
+
+.home-page h1 {
+    font-size: clamp(1.65rem, 3.5vw, 3rem);
+    font-weight: 700;
+    animation: fadeIn 1.5s;
+}
+
+.home-page h4 {
+    animation: fadeIn 1.9s;
+}
+
+.home-page .card h5, .home-page .card p, .home-page .card-btn-section {
+    animation: fadeIn 2s;
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.home-page h4 {
+    font-size: (1.27rem, 2vw, 1.5rem);
+}
+
+.home-page .card {
+    max-width: 75%;
+}
+
+.home-page .card-header-text {
+    color: var(--user-color);
+}
+
+.home-page .card .user-data {
+    display: flex;
+    gap: 5rem;
+}
+
+/* Login Page */
+
+.login-page {
+    min-height: 100vh;
+    background-image: url("./assets/auth-background.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.login-page .row {
+    min-height: 100vh;
+}
+
+.login-page .brand-desc svg {
+    animation: 
+        fadeIn 1.5s,
+        spin 7s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login-page .brand-desc {
+    /* color: var(--user-color); */
+    animation: fadeIn 1.5s;
+}
+
+.login-page .card-body {
+    animation: fadeIn 2s;
+}
+
+/* AllUsers Page */
+.allUsers-page h1 {
+    font-size: clamp(1.375rem, 3vw, 2.5rem);
+    font-weight: 700;
+}
+
+.allUsers-page h5 {
+    font-size: clamp(1.2rem, 1.5vw, 1.25rem);
+}
+
+.allUsers-page h1, .allUsers-page h5 {
+    animation: fadeIn 1.5s;
+}
+
+
+/* Edit Page */
+.editUser-page .row {
+    min-height: 89vh;
+}
+
+.editUser-page .person-icon, .registration-page .person-icon {
+    color: var(--user-color);
+}
+
+.editUser-page .card {
+    max-width: 75%;
+}
+
+/* Registration Page */
+.registration-page .row {
+    min-height: 89vh;
+}
+
+
+/* Media Queries */
+@media (max-width: 767px) {
+    main {
+        padding-bottom: 80px;
+    }
+    .home-page .card, .editUser-page .card {
+        max-width: 100%;
+    }
+}
