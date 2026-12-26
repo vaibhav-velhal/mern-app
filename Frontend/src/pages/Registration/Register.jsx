@@ -1,8 +1,12 @@
 import { useAuth } from "../../context/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+
+import { registerUser } from "./../../services/auth/auth.api.js";
+
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+
+// Icons
 import { IoPersonAddSharp } from "react-icons/io5";
-import { registerUser } from "../services/auth/auth.api.js";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { IoMdPersonAdd } from "react-icons/io";
 

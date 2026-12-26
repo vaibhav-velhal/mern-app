@@ -1,5 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
-import { allUsers, deleteUser } from "../services/allUsers/allUsers.api";
+import { allUsers, deleteUser } from "./../../services/allUsers/allUsers.api.js";
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";

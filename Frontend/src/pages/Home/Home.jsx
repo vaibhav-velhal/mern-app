@@ -1,5 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
-import { userDetails, editProfile, deleteProfile } from "../services/user/user.api";
+import { userDetails, editProfile, deleteProfile } from "./../../services/user/user.api.js";
 
 // Hooks
 import { useEffect, useState } from "react";

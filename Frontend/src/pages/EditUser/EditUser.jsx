@@ -1,6 +1,10 @@
 import { useAuth } from "../../context/AuthContext";
-import { singleUser, editUser } from "../services/allUsers/allUsers.api";
+
+import { singleUser, editUser } from "./../../services/allUsers/allUsers.api.js";
+
 import { useEffect, useState } from "react";
+
+// Icons
 import { FaRegEye, FaRegEyeSlash, FaArrowLeft } from "react-icons/fa6";
 import { useNavigate, useParams } from "react-router-dom";
 import { IoPersonSharp } from "react-icons/io5";

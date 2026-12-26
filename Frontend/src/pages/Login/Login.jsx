@@ -1,7 +1,10 @@
 import { useAuth } from "../../context/AuthContext";
+
+import { loginUser } from "./../../services/auth/auth.api.js";
+
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { loginUser } from "../services/auth/auth.api";
+
 import { CiLogin } from "react-icons/ci";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { TbBrandReact } from "react-icons/tb";
@@ -50,7 +53,7 @@ function Login() {
     return(
         <>
             <div className="login-page py-5 py-md-0">
-                <div className="row justify-content-end align-items-center m-0 pe-md-5 me-md-5">
+                <div className="row justify-content-end m-0 pe-md-5 me-md-5">
                     <div className="col-12 col-md-3 brand-desc text-center">
                         <TbBrandReact size={60} className="text-primary"  />
                         <h1 className="text-primary ms-2">MERN APP</h1>
