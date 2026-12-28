@@ -5,7 +5,7 @@ import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.jsx";
 
 import DefaultTemplate from "./DefaultTemplate.jsx";
 
-import Register from "./pages/Registration/Register.jsx";
+import Management from "./pages/Management/Management.jsx";
 import Login from "./pages/Login/Login.jsx";
 import Home from "./pages/Home/Home.jsx";
 import AllUsers from "./pages/AllUsers/AllUsers.jsx";
@@ -48,10 +48,10 @@ function App() {
               } 
             />
             <Route 
-              path="/register"
+              path="/management"
               element={
                 <ProtectedRoute allowedRoles={["Admin"]}>
-                  <Register />
+                  <Management />
                 </ProtectedRoute>
               } 
             />

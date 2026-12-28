@@ -54,7 +54,7 @@ function Navbar() {
                         {
                             (user?.role === "Admin") &&
                             <li className="nav-item">
-                                <NavLink className="nav-link" to="/register"><IoMdPersonAdd size={19} className="mb-1 me-1" />Add User</NavLink>
+                                <NavLink className="nav-link" to="/management"><IoMdPersonAdd size={19} className="mb-1 me-1" />Management</NavLink>
                             </li>
                         }
                     </ul>

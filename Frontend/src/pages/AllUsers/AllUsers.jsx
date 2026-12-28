@@ -1,4 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
+import useDebounce from "../../components/Debounce/useDebounce.js";
 import { allUsers, deleteUser } from "./../../services/allUsers/allUsers.api.js";
 
 import { useEffect, useState } from "react";
@@ -22,17 +23,34 @@ function AllUsers() {
     // Loading
     const [loading, setLoading] = useState(false);
 
+
+    // ********* Serach Functionality ********* //
+    
+    const [search, setSearch] = useState("");
+    const debouncedSearch = useDebounce(search);
+
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearch]);
+
+    // **************************************** //
+
     const limit = 5;
     
     const fetchUsers = async () => {
         try {
+            
             setLoading(true);
 
-            const res = await allUsers(token, page, limit);
+            const res = await allUsers(token, page, limit, debouncedSearch);
 
-            setAllUsersData(res.usersData);
-            setTotalPages(res.totalPages);
-            setTotalUsers(res.totalUsers);
+            if(res?.success === true) {
+                setAllUsersData(res.usersData);
+                setTotalPages(res.totalPages);
+                setTotalUsers(res.totalUsers);
+            } else {
+                console.log(res.msg);
+            }
 
         } catch(error) {
             console.log(error);
@@ -43,7 +61,7 @@ function AllUsers() {
 
     useEffect(() => {
         fetchUsers();
-    }, [token, page]);
+    }, [token, page, debouncedSearch]);
 
     // Handle Next Button
     const handleNextBtn = () => {
@@ -68,7 +86,7 @@ function AllUsers() {
             try {
                 const res = await deleteUser(userId, token);
                 
-                if(res.output.modifiedCount === 1) {
+                if(res?.output?.modifiedCount === 1) {
                     alert(res.msg);
                     if (page > 1 && allUsersData.length === 1) {
                         setPage(page - 1);
@@ -90,21 +108,32 @@ function AllUsers() {
         navigate(`/editUser/${userId}`);
     }
 
-
-
     return(
         <>
             <div className="container allUsers-page">
-                <h1 className={`text-center mt-3 mb-0
-                    ${
-                        currentUser.role == "Admin" ? 'admin-heading' : 
-                        currentUser.role == "Manager" ? 'manager-heading' :
-                        currentUser.role == "User" ? 'user-heading' : null
-                    }
-                `}>
-                    <IoIosPeople size={50} className="mb-2" /> All Users Information
-                </h1>
-                <h5 className="text-center text-secondary">Mange registered users</h5>
+                <div className="d-md-flex justify-content-between align-items-end">
+                    <div className="title">
+                        <h1 className={`mt-3 mb-0
+                            ${
+                                currentUser.role == "Admin" ? 'admin-heading' : 
+                                currentUser.role == "Manager" ? 'manager-heading' :
+                                currentUser.role == "User" ? 'user-heading' : null
+                            }
+                        `}>
+                            <IoIosPeople size={50} className="mb-2" /> All Users Information
+                        </h1>
+                        <h5 className="text-secondary mb-0">Manage registered users</h5>
+                    </div>
+                    <div className="search-input-box w-50 shadow">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Search users..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                </div>
                 <section>
                     <div className="d-flex flex-column justify-content-center mt-4 table-responsive">
                         <table 
@@ -122,7 +151,7 @@ function AllUsers() {
                             <thead className="table-primary">
                                 <tr>
                                     <th className="p-1 p-md-2" scope="col">Sr. No.</th>
-                                    <th className="p-1 p-md-2" scope="col">User ID</th>
+                                    {/* <th className="p-1 p-md-2" scope="col">User ID</th> */}
                                     <th className="p-1 p-md-2" scope="col">First Name</th>
                                     <th className="p-1 p-md-2" scope="col">Last Name</th>
                                     <th className="p-1 p-md-2" scope="col">Email</th>
@@ -134,17 +163,17 @@ function AllUsers() {
                                 {
                                     loading ? (
                                         <tr>
-                                            <td colSpan="7" className="text-center">Data loading...</td>
+                                            <td colSpan="6" className="text-center">Data loading...</td>
                                         </tr>
                                     ) : allUsersData.length > 0 ?
                                     allUsersData.map((user, index) => (
                                         <tr key={index + 1}>
                                             <td className="p-1 p-md-2" scope="row">{(page - 1) * limit + index + 1}</td>
-                                            <td className="p-1 p-md-2" scope="row">{user._id}</td>
+                                            {/* <td className="p-1 p-md-2" scope="row">{user._id}</td> */}
                                             <td className="p-1 p-md-2" scope="row">{user.firstName}</td>
                                             <td className="p-1 p-md-2" scope="row">{user.lastName}</td>
                                             <td className="p-1 p-md-2" scope="row">{user.email}</td>
-                                            <td className="p-1 p-md-2" scope="row">{user.role}</td>
+                                            <td className="p-1 p-md-2" scope="row">{user.role.role}</td>
                                             <td className="p-1 p-md-2" scope="row">
                                                 <div className="d-flex justify-content-center gap-2">
                                                     {
@@ -170,7 +199,7 @@ function AllUsers() {
                                                         )
                                                     }
                                                     {
-                                                        (currentUser.role === "Manager" && user.role === "User" ) &&
+                                                        (currentUser.role === "Manager" && user.role.role === "User" ) &&
                                                         (
                                                             <>
                                                                 <button 
@@ -195,7 +224,7 @@ function AllUsers() {
                                         </tr>
                                     )) :
                                     <tr>
-                                        <td colSpan="7" className="text-center">No users found</td>
+                                        <td colSpan="6" className="text-center">No users found</td>
                                     </tr>
                                 }
                             </tbody>
@@ -217,7 +246,7 @@ function AllUsers() {
                             className="btn btn-primary" 
                             type="button"
                             onClick={handleNextBtn}
-                            disabled={page === totalPages || loading}
+                            disabled={page >= totalPages || loading}
                         >
                             Next<FaArrowRight className="ms-2 mb-1" />
                         </button>

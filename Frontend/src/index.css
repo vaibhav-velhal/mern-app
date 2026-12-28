@@ -177,7 +177,7 @@ div .form-control:focus {
     min-height: 89vh;
 }
 
-.editUser-page .person-icon, .registration-page .person-icon {
+.editUser-page .person-icon {
     color: var(--user-color);
 }
 
@@ -185,10 +185,6 @@ div .form-control:focus {
     max-width: 75%;
 }
 
-/* Registration Page */
-.registration-page .row {
-    min-height: 89vh;
-}
 
 
 /* Media Queries */

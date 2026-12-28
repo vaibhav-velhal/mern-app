@@ -1,13 +1,13 @@
 import { useAuth } from "../../context/AuthContext";
 
 import { singleUser, editUser } from "./../../services/allUsers/allUsers.api.js";
+import { getAllRoles } from "../../services/roles/roles.api.js";
 
 import { useEffect, useState } from "react";
 
 // Icons
 import { FaRegEye, FaRegEyeSlash, FaArrowLeft } from "react-icons/fa6";
 import { useNavigate, useParams } from "react-router-dom";
-import { IoPersonSharp } from "react-icons/io5";
 import { IoMdPersonAdd } from "react-icons/io";
 
 function EditUser() {
@@ -20,7 +20,9 @@ function EditUser() {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [role, setRole] = useState("");
+    const [role, setRole] = useState(""); // For current role which has string
+
+    const [newRole, setNewRole] = useState(""); // For new role which we send to server as ID
 
     const [showPassword, setShowPassword] = useState(false);
 
@@ -37,7 +39,7 @@ function EditUser() {
                 setFirstName(res.firstName);
                 setLastName(res.lastName);
                 setEmail(res.email);
-                setRole(res.role);
+                setRole(res.role.role);
 
             } catch(error) {
                 console.log(error);
@@ -56,7 +58,7 @@ function EditUser() {
             lastName,
             email,
             password,
-            role
+            newRole
         };
         
         try {
@@ -89,6 +91,28 @@ function EditUser() {
             navigate("/allUsers");
         }
     }
+
+
+    // ********* Handle Role Functionality ********** //
+    
+    const [rolesData, setRolesData] = useState([]);
+    
+    // Get all Roles
+    const fetchRoles = async () => {
+        try{
+            const res = await getAllRoles(token);
+            
+            setRolesData(res.rolesData);
+            
+        } catch(error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        fetchRoles();
+    }, [token]);
+
 
     return(
         <>
@@ -153,13 +177,16 @@ function EditUser() {
                                                             <label htmlFor="select-role" className="form-label m-0">Select Role :</label>
                                                             <select 
                                                                 id="select-role" name="select-role"
-                                                                className="btn btn-outline-dark"
-                                                                value={role} 
-                                                                onChange={ (e) => setRole(e.target.value) }
+                                                                className="btn border-dark border-opacity-50"
+                                                                value={newRole}
+                                                                onChange={ (e) => setNewRole(e.target.value) }
                                                             >
-                                                                <option id="" name="" value="" disabled>Select</option>
-                                                                <option id="Manager" name="Manager" value="Manager">Manager</option>
-                                                                <option id="User" name="User" value="User">User</option>
+                                                                <option value="" disabled>Select</option>
+                                                                {
+                                                                    rolesData.map((userRole) => (
+                                                                        <option key={userRole._id} id={userRole._id} name={userRole.role} value={userRole._id} >{userRole.role}</option>
+                                                                    ))
+                                                                }
                                                             </select>
                                                         </div>
                                                     ) : null

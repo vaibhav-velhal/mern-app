@@ -54,14 +54,14 @@ function Login() {
         <>
             <div className="login-page py-5 py-md-0">
                 <div className="row justify-content-end m-0 pe-md-5 me-md-5">
-                    <div className="col-12 col-md-3 brand-desc text-center">
+                    <div className="col-12 col-md-6 col-lg-3 mt-auto mt-md-0 mb-4 mb-md-0 brand-desc text-center">
                         <TbBrandReact size={60} className="text-primary"  />
                         <h1 className="text-primary ms-2">MERN APP</h1>
                         <h5 className="text-secondary">Build | Learn | Grow</h5>
                     </div>
-                    <div className="col-12 col-md-4 login-card">
+                    <div className="col-12 col-md-6 col-lg-4 login-card">
                         <div className="card border-0 bg-light bg-opacity-25 shadow rounded-5">
-                            <div className="card-body p-4 p-md-5">
+                            <div className="card-body m-3 m-md-0 p-4 p-md-5">
 
                                 <h1 className="text-center text-primary">Welcome Back!</h1>
                                 <h5 className="text-center text-secondary mb-4">Login to your account</h5>

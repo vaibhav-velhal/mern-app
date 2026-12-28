@@ -1,8 +1,8 @@
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 // Get all users
-export const allUsers = async (token, page, limit) => {
-    const res = await fetch(`${BASE_URL}/api/allUsers?page=${page}&limit=${limit}`, {
+export const allUsers = async (token, page, limit, search) => {
+    const res = await fetch(`${BASE_URL}/api/allUsers?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`, {
         method: "GET",
         headers: {
             "authorization": `Bearer ${token}`
@@ -51,7 +51,13 @@ export const editUser = async (userId, userData, token) => {
             "content-type": "application/json",
             "authorization": `Bearer ${token}`
         },
-        body: JSON.stringify(userData)
+        body: JSON.stringify({
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            email: userData.email,
+            password: userData.password,
+            role: userData.newRole
+        })
     });
 
     const data = await res.json();
