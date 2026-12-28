@@ -10,9 +10,9 @@ const userSchema = new mongoose.Schema({
     },
     isDeleted: { type: Boolean, default: false },
     role: {
-      type: String,
-      enum: ['User', 'Manager', 'Admin'],
-      default: 'User'
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+        required: true
     }
 });
 

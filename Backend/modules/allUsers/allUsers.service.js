@@ -1,6 +1,8 @@
 const joi = require("joi");
 const bcrypt = require("bcrypt");
 const allUsersDb = require("./allUsers.db.js");
+const roleModel = require("./../../models/role.model.js");
+
 const allUsersService = {};
 
 // Admin & Manager: Get all users
@@ -8,8 +10,20 @@ allUsersService.getAllUsers = async (req, res, next) => {
     try {
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 5;
+        
         const currentUserRole = req.user.role;
+        
+        if (
+            typeof req.query.search !== "undefined" &&
+            typeof req.query.search !== "string"
+        ) {
+            return res.status(400).json({
+                msg: "Invalid search parameter!"
+            });
+        }
 
+        const search = (req.query.search || "").trim();
+        
         if (
             !Number.isInteger(page) ||
             !Number.isInteger(limit) ||
@@ -21,21 +35,34 @@ allUsersService.getAllUsers = async (req, res, next) => {
                 msg: "Invalid pagination parameters!"
             });
         }
+
+        // Search Filter
+        const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const searchCondition = search
+            ? {
+                $or: [
+                    { firstName: { $regex: safeSearch, $options: "i" } },
+                    { lastName: { $regex: safeSearch, $options: "i" } },
+                    { email: { $regex: safeSearch, $options: "i" } }
+                ]
+            }
+            : {};
         
         const skip = (page - 1) * limit;
 
-        const usersData = await allUsersDb.getAllUsers(skip, limit, currentUserRole);
+        const usersData = await allUsersDb.getAllUsers(skip, limit, searchCondition, currentUserRole);
 
-        const totalUsers = await allUsersDb.countAllUsers(currentUserRole);
+        const totalUsers = await allUsersDb.countAllUsers(currentUserRole, searchCondition);
 
         const totalPages = Math.ceil(totalUsers/limit);
 
-        if(!usersData){
-            return res.status(500).json({
-                success: false,
-                message: "No users found"
-            });
-        }
+        // if(!usersData){
+        //     return res.status(500).json({
+        //         success: false,
+        //         message: "No users found"
+        //     });
+        // }
 
         res.status(200).json({
             success: true,
@@ -79,11 +106,16 @@ allUsersService.deleteUserById = async (req, res, next) => {
 
         const output = await allUsersDb.deleteUserById(userId, currentUserRole);
         
-        if(output.modifiedCount === 1) {
-            res.status(200).json({output, msg: "User has deleted successfully!"})
-        } else {
-            res.status(404).json({msg: "No user found to delete!"})
+        if (output.matchedCount === 0) {
+            return res.status(404).json({
+                msg: "No active user found to delete!"
+            });
         }
+
+        return res.status(200).json({
+            output,
+            msg: "User deleted successfully!"
+        });
 
     } catch(error) {
         next(error);
@@ -102,9 +134,15 @@ allUsersService.editUserById = async (req, res, next) => {
         if(reqBody.password === '') {
             delete reqBody.password
         }
-
+        
         if(currentUserRole !== "Admin") {
-            delete reqBody.role
+            const userRoleId = await roleModel.findOne({
+                role: "User"
+            }).select("_id");
+
+            reqBody.role = userRoleId._id.toString();
+
+            console.log(reqBody);
         }
         
         const updateSchema = joi.object({
@@ -112,7 +150,7 @@ allUsersService.editUserById = async (req, res, next) => {
             lastName: joi.string().pattern(/^[A-Za-z ]+$/).min(2).max(20).required(),
             email: joi.string().email().required(),
             password: joi.string().min(8).max(12),
-            role: joi.string().valid('Admin', 'Manager', 'User').default('User')
+            role: joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
         }).min(1);
         
         const { value, error } = updateSchema.validate(reqBody, {
@@ -136,13 +174,22 @@ allUsersService.editUserById = async (req, res, next) => {
 
         const output = await allUsersDb.editUserById(userId, value, currentUserRole);
         
-        if(output.modifiedCount === 1) {
-            res.status(200).json({output, msg: "User has updated successfully!"})
-        } else if (output.modifiedCount === 0) {
-            res.status(404).json({msg: "Please update at least one field"})
-        }  else {
-            res.status(404).json({msg: "No user found to update!"})
+        if (output.matchedCount === 0) {
+            return res.status(404).json({
+                msg: "No active user found!"
+            });
         }
+
+        if (output.modifiedCount === 0) {
+            return res.status(200).json({
+                msg: "No changes were made."
+            });
+        }
+
+        return res.status(200).json({
+            output,
+            msg: "User updated successfully!"
+        });
 
     } catch(error) {
         next(error);

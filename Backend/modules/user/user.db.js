@@ -1,4 +1,4 @@
-const userModel = require("./../../model/user.model.js");
+const userModel = require("../../models/user.model.js");
 const { ObjectId } = require("mongoose").Types;
 
 const userDb = {};

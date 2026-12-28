@@ -1,4 +1,4 @@
-const userModel = require("../../model/user.model.js");
+const userModel = require("../../models/user.model.js");
 const authDb = {};
 
 // register
@@ -9,7 +9,7 @@ authDb.addUser = function(userObj) {
 
 // login
 authDb.login = function(value) {
-    return userModel.findOne({ email: value.email.toLowerCase()});
+    return userModel.findOne({ email: value.email.toLowerCase()}).populate("role");
 }
 
 module.exports = authDb;

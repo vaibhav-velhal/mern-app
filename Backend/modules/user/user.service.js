@@ -43,7 +43,7 @@ userService.editOwnProfileDetails = async (req, res, next) => {
             lastName: joi.string().pattern(/^[A-Za-z ]+$/).min(2).max(20).required(),
             email: joi.string().email().required(),
             password: joi.string().min(8).max(12),
-            role: joi.string().valid('Admin', 'Manager', 'User')
+            role: joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
         }).min(1);
         
         const { value, error } = updateSchema.validate(reqBody, {
@@ -67,13 +67,22 @@ userService.editOwnProfileDetails = async (req, res, next) => {
 
         const output = await userDb.editOwnProfileDetails(userId, value);
 
-        if(output.modifiedCount === 1) {
-            res.status(200).json({output, msg: "Your account is updated successfully!"})
-        } else if (output.modifiedCount === 0) {
-            res.status(404).json({msg: "Please update at least one field"})
-        }  else {
-            res.status(404).json({msg: "No user found to update!"})
+        if (output.matchedCount === 0) {
+            return res.status(404).json({
+                msg: "No active user found!"
+            });
         }
+
+        if (output.modifiedCount === 0) {
+            return res.status(200).json({
+                msg: "No changes were made."
+            });
+        }
+
+        return res.status(200).json({
+            output,
+            msg: "User updated successfully!"
+        });
     } catch(error) {
         next(error);
     }
@@ -87,11 +96,16 @@ userService.deleteProfile = async (req, res, next) => {
 
         const output = await userDb.deleteProfile(userId);
 
-        if(output.modifiedCount === 1) {
-            res.status(200).json({output, msg: "Your profile is deleted successfully!"})
-        } else {
-            res.status(404).json({msg: "No user found to delete!"})
+        if (output.matchedCount === 0) {
+            return res.status(404).json({
+                msg: "No active user found to delete!"
+            });
         }
+
+        return res.status(200).json({
+            output,
+            msg: "User deleted successfully!"
+        });
 
     } catch(error) {
         next(error);

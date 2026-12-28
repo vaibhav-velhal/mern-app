@@ -10,6 +10,7 @@ const middleware = require("./middleware.js");
 const authRoutes = require("./modules/auth/auth.routes.js");
 const userRoutes = require("./modules/user/user.routes.js");
 const allUsersRoutes = require("./modules/allUsers/allUsers.routes.js");
+const roles = require("./modules/roles/roles.routes.js");
 
 app.use(express.json());
 app.use(cors());
@@ -23,6 +24,9 @@ router.use("/api/user", middleware.auth, userRoutes);
 
 // allUsers
 router.use("/api/allUsers", middleware.auth, allUsersRoutes);
+
+// roles
+router.use("/api/roles", middleware.auth, middleware.authorizeRoles("Admin"), roles)
 
 app.use(router);
 

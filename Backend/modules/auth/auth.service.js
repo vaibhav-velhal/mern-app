@@ -15,7 +15,7 @@ authService.registerUser = async (req, res, next) => {
             lastName: joi.string().pattern(/^[A-Za-z ]+$/).min(2).max(20).required(),
             email: joi.string().email().required(),
             password: joi.string().min(8).max(12).required(),
-            role: joi.string().valid('Admin', 'Manager', 'User').default('User')
+            role: joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
         })
 
         const {error, value} = schema.validate(reqBody, {
@@ -38,7 +38,7 @@ authService.registerUser = async (req, res, next) => {
         authDb.addUser(value)
             .then(function() {
                 res.status(201).json({
-                    statusCode: "201", 
+                    status: true, 
                     msg: "User has inserted successfully!"
                 }).end();
             })
@@ -101,7 +101,7 @@ authService.login = async (req, res, next) => {
         const jwtSecret = process.env.JWT_SECRET_TOKEN;
 
         const token = jwt.sign(
-            { userId: userData._id.toString(), role: userData.role }, 
+            { userId: userData._id.toString(), role: userData.role.role }, 
             jwtSecret, 
             { expiresIn: "1d" }
         );
