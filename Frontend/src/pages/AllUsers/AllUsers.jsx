@@ -120,14 +120,18 @@ function AllUsers() {
                                 currentUser.role == "User" ? 'user-heading' : null
                             }
                         `}>
-                            <IoIosPeople size={50} className="mb-2" /> All Users Information
+                            <IoIosPeople size={50} className="mb-2" /> 	User Management
                         </h1>
-                        <h5 className="text-secondary mb-0">Manage registered users</h5>
+                        <h5 className="text-secondary mb-0">View and manage registered accounts</h5>
                     </div>
-                    <div className="search-input-box w-50 shadow">
+                    <div className="search-input-box mt-3 mt-md-0">
                         <input
+                            id="search-input"
+                            name="search-input"
                             type="text"
-                            className="form-control"
+                            maxLength={30}
+                            title="Search user here"
+                            className="form-control shadow-sm"
                             placeholder="Search users..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -135,7 +139,7 @@ function AllUsers() {
                     </div>
                 </div>
                 <section>
-                    <div className="d-flex flex-column justify-content-center mt-4 table-responsive">
+                    <div className="d-flex flex-column justify-content-center mt-3 mt-md-4 table-responsive">
                         <table 
                             className="
                                 table 
@@ -156,7 +160,7 @@ function AllUsers() {
                                     <th className="p-1 p-md-2" scope="col">Last Name</th>
                                     <th className="p-1 p-md-2" scope="col">Email</th>
                                     <th className="p-1 p-md-2" scope="col">Role</th>
-                                    <th className="p-1 p-md-2" scope="col">Action</th>
+                                    <th className="p-1 p-md-2" scope="col">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>

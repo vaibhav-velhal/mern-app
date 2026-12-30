@@ -2,7 +2,7 @@ import { useAuth } from "../../context/AuthContext";
 
 import { loginUser } from "./../../services/auth/auth.api.js";
 
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { CiLogin } from "react-icons/ci";
@@ -51,8 +51,8 @@ function Login() {
     }
 
     return(
-        <>
-            <div className="login-page py-5 py-md-0">
+        <main>
+            <div className="login-page">
                 <div className="row justify-content-end m-0 pe-md-5 me-md-5">
                     <div className="col-12 col-md-6 col-lg-3 mt-auto mt-md-0 mb-4 mb-md-0 brand-desc text-center">
                         <TbBrandReact size={60} className="text-primary"  />
@@ -110,7 +110,7 @@ function Login() {
                     </div>
                 </div>
             </div>
-        </>
+        </main>
     )
 }
 

@@ -160,7 +160,6 @@ function Management() {
         }
     }
 
-
     return(
         <>
             <div className="container management-page">
@@ -170,8 +169,8 @@ function Management() {
                         <div className="card bg-light bg-opacity-50 shadow p-4 rounded-5">
 
                             <div className="card-header-data text-center">
-                                <h1 className="admin-heading m-0"><IoMdPersonAdd className="person-icon mb-2" /> Add User</h1>
-                                <h4 className="text-secondary m-0">Let user join the system</h4>
+                                <h2 className="admin-heading m-0"><IoMdPersonAdd className="person-icon mb-2" /> Add New User</h2>
+                                <h5 className="text-secondary m-0">Create a new account.</h5>
                             </div>
                             <hr />
                             <div className="card-body pt-0">
@@ -274,7 +273,13 @@ function Management() {
                                             </div>
                                         </div>
                                         
-                                        <button className="btn w-100 btn-primary" type="submit"><IoPersonAddSharp className="mb-1" /> Create User</button>
+                                        <button 
+                                            className="btn w-100 btn-primary" 
+                                            type="submit"
+                                        >
+                                            <IoPersonAddSharp className="mb-1" /> 
+                                            Create User
+                                        </button>
                                 </form>
                             </div>
                         </div>
@@ -283,8 +288,8 @@ function Management() {
                     <div className="col-12 col-md-6">
                         <div className="card bg-light bg-opacity-50 shadow p-4 rounded-5 h-100">
                             <div className="card-header-data text-center">
-                                <h1 className="admin-heading mb-0"><MdComputer className="mb-1 me-1" />User Role</h1>
-                                <h4 className="text-secondary m-0">Manage Roles</h4>
+                                <h2 className="admin-heading mb-0"><MdComputer className="mb-1 me-1" />Role Management</h2>
+                                <h5 className="text-secondary m-0">Create and manage application roles</h5>
                             </div>
                             <hr />
                             <div className="card-body p-2 pt-0 p-md-3 pt-md-0">
@@ -307,7 +312,7 @@ function Management() {
                                                     mt-3
                                                     rounded-3"
                                             >
-                                                <h5 className="mb-0">Select role to delete:</h5>
+                                                <h5 className="mb-0">Select a role to delete:</h5>
                                                 <select 
                                                     id="select-role" name="select-role"
                                                     className="btn border-dark border-opacity-50"
@@ -356,7 +361,7 @@ function Management() {
                                                     mt-3
                                                     rounded-3"
                                             >
-                                                <h5 className="mb-0">Select role to edit:</h5>
+                                                <h5 className="mb-0">Select a role to edit:</h5>
                                                 <select 
                                                     id="select-role" name="select-role"
                                                     className="btn border-dark border-opacity-50"
@@ -372,7 +377,7 @@ function Management() {
                                                 </select>
                                             </div>
 
-                                            <label htmlFor="userRole" className="form-label fw-semibold mb-0 me-1 mt-3">New role:</label>
+                                            <label htmlFor="userRole" className="form-label fw-semibold mb-0 me-1 mt-3">New role name:</label>
                                             <input 
                                                 type="text" 
                                                 id="userRole"
@@ -390,7 +395,7 @@ function Management() {
 
                                             <div className="d-md-flex justify-content-center gap-3 mt-3">
                                                 <button className="btn btn-primary me-2 me-md-0"
-                                                    type="button" onClick={handleEditRole}
+                                                    type="button" onClick={handleEditRole} disabled={newRole === ""}
                                                 >
                                                     <FaPlus className="mb-1" /> Update Role
                                                 </button>
@@ -420,7 +425,7 @@ function Management() {
                                                     p-3
                                                     rounded-3"
                                             >
-                                                <h5 className="mb-0">Current Roles:</h5>
+                                                <h5 className="mb-0">Existing roles:</h5>
                                                 <select 
                                                     id="select-role" name="select-role"
                                                     className="btn border-dark border-opacity-50"
@@ -456,7 +461,7 @@ function Management() {
                                                         />
 
                                                         <button className="btn btn-primary w-100 ms-0 ms-md-3 mt-2 mt-md-0" type="button"
-                                                            onClick={handleAddRole}
+                                                            onClick={handleAddRole} disabled={newRole === ""}
                                                         >
                                                             <FaPlus className="mb-1" /> Add Role
                                                         </button>
@@ -476,8 +481,6 @@ function Management() {
                                                     <MdDeleteOutline size={19} className="mb-1" />Delete Role
                                                 </button>
                                             </div>
-
-
                                         </>
                                     )
                                 }

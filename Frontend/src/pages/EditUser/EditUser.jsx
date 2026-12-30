@@ -120,8 +120,8 @@ function EditUser() {
                 <div className="row align-items-center">
                     <div className="col-12 text-center my-3 my-md-0 col-md-4">
                         <IoMdPersonAdd className="person-icon mb-2" size={60} />
-                        <h1 className="w-auto">Edit User Information</h1>
-                        <h4 className="text-secondary">Keep the details up to date</h4>
+                        <h1 className="w-auto">Edit User</h1>
+                        <h4 className="text-secondary">Update user account information</h4>
                     </div>
 
                     <div className="col-12 col-md-8">
@@ -242,7 +242,7 @@ function EditUser() {
                                                         className="btn btn-primary w-md-100" 
                                                         type="submit"
                                                     >
-                                                        <IoMdPersonAdd className="mb-1 me-2" />Update User
+                                                        <IoMdPersonAdd className="mb-1 me-2" />Save Changes
                                                     </button>
                                                 </div>
                                             </form>

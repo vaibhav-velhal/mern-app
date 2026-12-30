@@ -112,17 +112,7 @@ function Home() {
                             currentUser.role == "User" ? 'user-heading' : null
                         }
                     `}>
-                    Welcome to 
-                    {
-                        (currentUser.role === "Admin") && " Admin "
-                    }
-                    {
-                        (currentUser.role === "Manager") && " Manager "
-                    }
-                    {
-                        (currentUser.role === "User") && " User "
-                    }
-                    Dashboard!
+                    Welcome to { currentUser.role } Dashboard!
                 </h1>
                 <h4 className="mb-4 text-secondary">Hello, {firstName || "Guest"} {lastName}</h4>
 
