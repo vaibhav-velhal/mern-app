@@ -14,6 +14,9 @@ function Login() {
 
     const { login } = useAuth();
 
+    // Loader
+    const [isLogging, setIsLogging] = useState(false);
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     
@@ -21,6 +24,8 @@ function Login() {
 
     const handleLogin = async (event) => {
         event.preventDefault();
+
+        setIsLogging(true);
 
         try {
             const res = await loginUser(email, password);
@@ -43,6 +48,8 @@ function Login() {
                 alert(error.message || "Login failed");
                 console.error("Login failed:", error);
             }
+        } finally {
+            setIsLogging(false);
         }
     }
 
@@ -103,7 +110,23 @@ function Login() {
                                     </div>
                                     
                                     <br />
-                                    <button className="btn btn-primary w-100"><CiLogin size={20} className="mb-1" /> Login</button>
+                                    <button className="btn btn-primary w-100" disabled={email === "" || password === "" || isLogging}>
+                                        {
+                                            isLogging ? (
+                                                <>
+                                                    <span
+                                                        className="spinner-border spinner-border-sm"
+                                                        role="status"
+                                                        aria-hidden="true"
+                                                    ></span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <CiLogin size={20} className="mb-1" /> Login
+                                                </>
+                                            )
+                                        }
+                                    </button>
                                 </form>
                             </div>
                         </div>

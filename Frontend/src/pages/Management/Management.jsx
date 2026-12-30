@@ -16,6 +16,12 @@ function Management() {
     
     const { token } = useAuth();
 
+    // Loaders
+    const [isRegistering, setIsRegistering] = useState(false);
+    const [isAddingRole, setIsAddingRole] = useState(false);
+    const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+    const [isDeletingRole, setIsDeletingRole] = useState(false);
+
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
@@ -28,6 +34,8 @@ function Management() {
     // ********** Handle Registration ********** //
     const handleRegistration = async (event) => {
         event.preventDefault();
+
+        setIsRegistering(true);
         
         const userData = {
             firstName,
@@ -60,6 +68,8 @@ function Management() {
                 alert(error.message || "Registration failed");
             }
             console.error("Registration failed:", error);
+        } finally {
+            setIsRegistering(false);
         }
     }
 
@@ -94,6 +104,8 @@ function Management() {
     const handleAddRole = async (e) => {
         e.preventDefault();
 
+        setIsAddingRole(true);
+
         try{
             const res = await addRole(token, newRole);
 
@@ -107,11 +119,13 @@ function Management() {
         } catch(error) {
             alert(error || "Something went wrong");
             console.log(error);
+        } finally {
+            setIsAddingRole(false);
         }
     }
 
     // Handle Delete Role Functionality
-    const [deletState, setDeleteState] = useState(false);
+    const [roleAction, setRoleAction] = useState("view");
 
     const handleDeleteRole = async () => {
         const confirmDeleteRole = window.confirm("Are you sure you want to delete this role?");
@@ -122,13 +136,15 @@ function Management() {
                     alert("Please select a role");
                     return;
                 }
+
+                setIsDeletingRole(true);
                 
                 const res = await deleteRole(token, role);
     
                 if(res?.output?.modifiedCount === 1) {
                     alert(res.msg);
                     setRole("");
-                    setDeleteState(false);
+                    setRoleAction("view")
                     fetchRoles();
                 } else {
                     alert(res.msg);
@@ -136,6 +152,8 @@ function Management() {
             }
         } catch(error) {
             console.log(error);
+        } finally {
+            setIsDeletingRole(false);
         }
     }
     
@@ -144,13 +162,11 @@ function Management() {
         const confirmCancel = window.confirm("Are you sure you want to cancel?");
 
         if(confirmCancel) {
-            setDeleteState(false);
-            setEditState(false);
+            setRoleAction("view");
         }
     }
 
     // Handle Edit Role //
-    const [editState, setEditState] = useState(false);
 
     const handleEditRole = async () => {
         try {
@@ -158,21 +174,41 @@ function Management() {
                 alert("Please select a role");
                 return;
             }
+            setIsUpdatingRole(true);
             
             const res = await editRole(token, role, newRole);
 
             if(res?.output?.modifiedCount === 1) {
                 alert(res.msg);
                 setRole("");
-                setEditState(false);
+                setRoleAction("view");
                 fetchRoles();
             } else {
                 alert(res.msg);
             }
         } catch(error) {
             console.log(error);
+        } finally {
+            setIsUpdatingRole(false);
         }
     }
+
+    // Select role
+    const selectRole = (
+        <select 
+            id="select-role" name="select-role"
+            className="btn border-dark border-opacity-50"
+            value={role} 
+            onChange={ (e) => setRole(e.target.value) }
+        >
+            <option value="" disabled>Select</option>
+            {
+                rolesData.map((userRole) => (
+                    <option key={userRole._id} id={userRole._id} name={userRole.role} value={userRole._id} >{userRole.role}</option>
+                ))
+            }
+        </select>
+    )
 
     return(
         <>
@@ -231,19 +267,7 @@ function Management() {
 
                                         <div className="select-role d-flex align-items-center gap-2 mb-3">
                                             <label htmlFor="select-role" className="form-label fw-semibold m-0">Select Role :</label>
-                                            <select 
-                                                id="select-role" name="select-role"
-                                                className="btn border-dark border-opacity-50"
-                                                value={role} 
-                                                onChange={ (e) => setRole(e.target.value) }
-                                            >
-                                                <option value="" disabled>Select</option>
-                                                {
-                                                    rolesData.map((userRole) => (
-                                                        <option key={userRole._id} id={userRole._id} name={userRole.role} value={userRole._id} >{userRole.role}</option>
-                                                    ))
-                                                }
-                                            </select>
+                                            { selectRole }
                                         </div>
                                         
                                         <div className="d-md-flex gap-md-2">
@@ -295,11 +319,25 @@ function Management() {
                                                 lastName === "" ||
                                                 email === "" ||
                                                 password === "" ||
-                                                role === ""
+                                                role === "" || isRegistering
                                             }
                                         >
-                                            <IoPersonAddSharp className="mb-1" /> 
-                                            Create User
+                                            {
+                                                isRegistering ?(
+                                                    <>
+                                                        <span
+                                                            className="spinner-border spinner-border-sm"
+                                                            role="status"
+                                                            aria-hidden="true"
+                                                        ></span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <IoPersonAddSharp className="mb-1" /> 
+                                                        Create User
+                                                    </>
+                                                )
+                                            }
                                         </button>
                                 </form>
                             </div>
@@ -316,7 +354,7 @@ function Management() {
                             <div className="card-body p-2 pt-0 p-md-3 pt-md-0">
                                 
                                 {
-                                    deletState ? 
+                                    roleAction === "delete" ? 
                                     (
                                         <>
                                             <div 
@@ -334,26 +372,27 @@ function Management() {
                                                     rounded-3"
                                             >
                                                 <h5 className="mb-0">Select a role to delete:</h5>
-                                                <select 
-                                                    id="select-role" name="select-role"
-                                                    className="btn border-dark border-opacity-50"
-                                                    value={role} 
-                                                    onChange={ (e) => setRole(e.target.value) }
-                                                >
-                                                    <option value="" disabled>Select</option>
-                                                    {
-                                                        rolesData.map((userRole) => (
-                                                            <option key={userRole._id} id={userRole._id} name={userRole.role} value={userRole._id} >{userRole.role}</option>
-                                                        ))
-                                                    }
-                                                </select>
+                                                { selectRole }
                                             </div>
                                             <div className="d-flex justify-content-center gap-2 mt-3">
                                                 <button type="button" 
                                                     className="btn btn-danger"
                                                     onClick={handleDeleteRole}
+                                                    disabled={role === "" || isDeletingRole}
                                                 >
-                                                    Delete Role
+                                                    {
+                                                        isDeletingRole ? (
+                                                            <>
+                                                                <span
+                                                                    className="spinner-border spinner-border-sm"
+                                                                    role="status"
+                                                                    aria-hidden="true"
+                                                                ></span>
+                                                            </>
+                                                        ) : (
+                                                            'Delete Role'
+                                                        )
+                                                    }
                                                 </button>
                                                 <button type="button" 
                                                     className="btn btn-secondary"
@@ -363,7 +402,7 @@ function Management() {
                                                 </button>
                                             </div>
                                         </>
-                                    ) : editState ?
+                                    ) : roleAction === "edit" ?
                                     (
                                         <>
                                             <div 
@@ -383,19 +422,7 @@ function Management() {
                                                     rounded-3"
                                             >
                                                 <h5 className="mb-0">Select a role to edit:</h5>
-                                                <select 
-                                                    id="select-role" name="select-role"
-                                                    className="btn border-dark border-opacity-50"
-                                                    value={role} 
-                                                    onChange={ (e) => setRole(e.target.value) }
-                                                >
-                                                    <option value="" disabled>Select</option>
-                                                    {
-                                                        rolesData.map((userRole) => (
-                                                            <option key={userRole._id} id={userRole._id} name={userRole.role} value={userRole._id} >{userRole.role}</option>
-                                                        ))
-                                                    }
-                                                </select>
+                                                { selectRole }
                                             </div>
 
                                             <label htmlFor="userRole" className="form-label fw-semibold mb-0 me-1 mt-3">New role name:</label>
@@ -416,9 +443,23 @@ function Management() {
 
                                             <div className="d-md-flex justify-content-center gap-3 mt-3">
                                                 <button className="btn btn-primary me-2 me-md-0"
-                                                    type="button" onClick={handleEditRole} disabled={newRole === ""}
+                                                    type="button" onClick={handleEditRole} disabled={newRole === "" || isUpdatingRole}
                                                 >
-                                                    <FaPlus className="mb-1" /> Update Role
+                                                    {
+                                                        isUpdatingRole ? (
+                                                            <>
+                                                                <span
+                                                                    className="spinner-border spinner-border-sm"
+                                                                    role="status"
+                                                                    aria-hidden="true"
+                                                                ></span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <FaPlus className="mb-1" /> Update Role
+                                                            </>
+                                                        )
+                                                    }
                                                 </button>
                                                 <button type="button" 
                                                     className="btn btn-secondary"
@@ -482,22 +523,36 @@ function Management() {
                                                         />
 
                                                         <button className="btn btn-primary w-100 ms-0 ms-md-3 mt-2 mt-md-0" type="button"
-                                                            onClick={handleAddRole} disabled={newRole === ""}
+                                                            onClick={handleAddRole} disabled={newRole === "" || isAddingRole}
                                                         >
-                                                            <FaPlus className="mb-1" /> Add Role
+                                                            {
+                                                                isAddingRole ? (
+                                                                    <>
+                                                                        <span
+                                                                            className="spinner-border spinner-border-sm"
+                                                                            role="status"
+                                                                            aria-hidden="true"
+                                                                        ></span>
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <FaPlus className="mb-1" /> Add Role
+                                                                    </>
+                                                                )
+                                                            }
                                                         </button>
                                                     </div>
                                             </div>
                                             <div className="d-md-flex justify-content-center gap-3 mt-3">
                                                 <button 
                                                     className="btn btn-outline-primary px-2 px-md-3 me-2 me-md-0" 
-                                                    type="button" onClick={ ()=> setEditState(true) }
+                                                    type="button" onClick={ ()=> setRoleAction("edit") }
                                                 >
                                                     <FaEdit className="mb-1" /> Edit Role
                                                 </button>
                                                 <button 
                                                     className="btn btn-danger px-2 px-md-3" type="button" 
-                                                    onClick={ ()=> setDeleteState(true) }
+                                                    onClick={ ()=> setRoleAction("delete") }
                                                 >
                                                     <MdDeleteOutline size={19} className="mb-1" />Delete Role
                                                 </button>
