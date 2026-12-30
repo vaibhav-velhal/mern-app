@@ -130,6 +130,15 @@ rolesService.editRole = async (req, res, next) => {
 rolesService.deleteRole = async (req, res, next) => {
     try {
         const { roleId } = req.params;
+        
+        const assignedUsers = await rolesDb.getAssignedUsersCount(roleId);
+    
+        if (assignedUsers > 0) {
+            return res.status(409).json({
+                success: false,
+                msg: `Cannot delete this role. It is currently assigned to ${assignedUsers} user(s). Please reassign those users first.`
+            });
+        }
 
         const output = await rolesDb.deleteRole(roleId);
 

@@ -1,4 +1,5 @@
 const rolesModel = require("../../models/role.model.js");
+const userModel = require("./../../models/user.model.js");
 const { ObjectId } = require("mongoose").Types;
 
 const rolesDb = {};
@@ -25,8 +26,17 @@ rolesDb.editRole = function(roleId, newRole) {
     )
 }
 
+// Get Assigned Role's Users Count
+rolesDb.getAssignedUsersCount = function(roleId) {
+    return userModel.countDocuments({
+        "isDeleted": { $ne: true },
+        role: roleId
+    });
+};
+
 // Delete role
-rolesDb.deleteRole = function(roleId) {
+rolesDb.deleteRole = async (roleId) => {
+
     return rolesModel.updateOne(
         {
             _id: new ObjectId(roleId),

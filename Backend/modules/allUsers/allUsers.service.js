@@ -36,18 +36,28 @@ allUsersService.getAllUsers = async (req, res, next) => {
             });
         }
 
-        // Search Filter
-        const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        let searchCondition = {};
 
-        const searchCondition = search
-            ? {
+        if(search) {
+            const matchingRoles = await roleModel.find({
+                role: {
+                    $regex: search,
+                    $options: "i",
+                },
+                "isDeleted": false
+            }).select("_id");
+
+            const roleIds = matchingRoles.map(role => role._id);
+            
+            searchCondition = {
                 $or: [
-                    { firstName: { $regex: safeSearch, $options: "i" } },
-                    { lastName: { $regex: safeSearch, $options: "i" } },
-                    { email: { $regex: safeSearch, $options: "i" } }
+                    { firstName: { $regex: search, $options: "i" } },
+                    { lastName: { $regex: search, $options: "i" } },
+                    { email: { $regex: search, $options: "i" } },
+                    { role: { $in: roleIds } }
                 ]
-            }
-            : {};
+            };
+        }
         
         const skip = (page - 1) * limit;
 
@@ -56,13 +66,6 @@ allUsersService.getAllUsers = async (req, res, next) => {
         const totalUsers = await allUsersDb.countAllUsers(currentUserRole, searchCondition);
 
         const totalPages = Math.ceil(totalUsers/limit);
-
-        // if(!usersData){
-        //     return res.status(500).json({
-        //         success: false,
-        //         message: "No users found"
-        //     });
-        // }
 
         res.status(200).json({
             success: true,
@@ -141,8 +144,6 @@ allUsersService.editUserById = async (req, res, next) => {
             }).select("_id");
 
             reqBody.role = userRoleId._id.toString();
-
-            console.log(reqBody);
         }
         
         const updateSchema = joi.object({
