@@ -117,8 +117,8 @@ function EditUser() {
     return(
         <>
             <div className="container editUser-page">
-                <div className="row align-items-center">
-                    <div className="col-12 text-center my-3 my-md-0 col-md-4">
+                <div className="row">
+                    <div className="col-12 text-center mt-auto my-3 my-md-0 col-md-4">
                         <IoMdPersonAdd className="person-icon mb-2" size={60} />
                         <h1 className="w-auto">Edit User</h1>
                         <h4 className="text-secondary">Update user account information</h4>

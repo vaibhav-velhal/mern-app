@@ -7,7 +7,7 @@ function DefaultTemplate() {
             <header>
                 <Navbar />
             </header>
-            <main>
+            <main className="main-content">
                 <Outlet />
             </main>
         </>

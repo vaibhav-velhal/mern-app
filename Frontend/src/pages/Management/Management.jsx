@@ -41,13 +41,17 @@ function Management() {
             
             const res = await registerUser(token, userData);
     
-            alert(res.msg);
-    
-            setFirstName("");
-            setLastName("");
-            setEmail("");
-            setPassword("");
-            setRole("");
+            if(res.status === true) {
+                alert(res.msg);
+                
+                        setFirstName("");
+                        setLastName("");
+                        setEmail("");
+                        setPassword("");
+                        setRole("");
+            } else {
+                alert(res.msg || "Something went wrong")
+            }
 
         } catch (error) {
             if (!navigator.onLine) {
@@ -98,22 +102,27 @@ function Management() {
                 fetchRoles();
                 setNewRole("");
             } else {
-                alert(res.msg);
+                alert(res.msg || "Something went wrong");
             }
         } catch(error) {
-            alert(error);
+            alert(error || "Something went wrong");
             console.log(error);
         }
     }
 
-    // Handle Delte Role Functionality
+    // Handle Delete Role Functionality
     const [deletState, setDeleteState] = useState(false);
 
     const handleDeleteRole = async () => {
-        const confirmDelteRole = window.confirm("Are you sure you want to delete this role?");
+        const confirmDeleteRole = window.confirm("Are you sure you want to delete this role?");
 
         try {
-            if(confirmDelteRole) {
+            if(confirmDeleteRole) {
+                if (!role) {
+                    alert("Please select a role");
+                    return;
+                }
+                
                 const res = await deleteRole(token, role);
     
                 if(res?.output?.modifiedCount === 1) {
@@ -145,6 +154,11 @@ function Management() {
 
     const handleEditRole = async () => {
         try {
+            if (!role) {
+                alert("Please select a role");
+                return;
+            }
+            
             const res = await editRole(token, role, newRole);
 
             if(res?.output?.modifiedCount === 1) {
@@ -170,7 +184,7 @@ function Management() {
 
                             <div className="card-header-data text-center">
                                 <h2 className="admin-heading m-0"><IoMdPersonAdd className="person-icon mb-2" /> Add New User</h2>
-                                <h5 className="text-secondary m-0">Create a new account.</h5>
+                                <h5 className="text-secondary m-0">Create a new account</h5>
                             </div>
                             <hr />
                             <div className="card-body pt-0">
@@ -257,7 +271,7 @@ function Management() {
                                                         className="form-control" 
                                                         name="password"
                                                         placeholder="Create password"
-                                                        title="Password must be 8-20 characters and contain at least one uppercase letter, one lowercase letter, one number, and one special character."
+                                                        title="Password must be 8-12 characters and contain at least one uppercase letter, one lowercase letter, one number, and one special character."
                                                         minLength={8} maxLength={12}
                                                         pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,12}"
                                                         value={password}
@@ -276,6 +290,13 @@ function Management() {
                                         <button 
                                             className="btn w-100 btn-primary" 
                                             type="submit"
+                                            disabled={ 
+                                                firstName === "" ||
+                                                lastName === "" ||
+                                                email === "" ||
+                                                password === "" ||
+                                                role === ""
+                                            }
                                         >
                                             <IoPersonAddSharp className="mb-1" /> 
                                             Create User

@@ -67,6 +67,46 @@ div .form-control:focus {
     transition: color 0.7s ease;
 }
 
+
+/* Login Page */
+
+.login-page {
+    min-height: 100vh;
+    background-image: url("./assets/auth-background.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+.login-page .row {
+    min-height: 100vh;
+}
+
+.login-page .brand-desc svg {
+    animation: 
+        fadeIn 1.5s,
+        spin 7s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login-page .brand-desc {
+    /* color: var(--user-color); */
+    animation: fadeIn 1.5s;
+}
+
+.login-page .card-body {
+    animation: fadeIn 2s;
+}
+
+
 /* Home Page */
 
 .home-page {
@@ -113,50 +153,6 @@ div .form-control:focus {
     gap: 5rem;
 }
 
-/* Login Page */
-
-.login-page {
-    min-height: 100vh;
-    background-image: url("./assets/auth-background.jpg");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-}
-
-.login-page .row {
-    min-height: 100vh;
-}
-
-.login-page .brand-desc svg {
-    animation: 
-        fadeIn 1.5s,
-        spin 7s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.login-page .brand-desc {
-    /* color: var(--user-color); */
-    animation: fadeIn 1.5s;
-}
-
-.login-page .card-body {
-    animation: fadeIn 2s;
-}
-
-@media (min-width: 768px) {
-    .login-page .row {
-        align-items: center !important;
-    }
-}
-
 
 /* AllUsers Page */
 .allUsers-page h1 {
@@ -193,8 +189,21 @@ div .form-control:focus {
 
 
 /* Media Queries */
+
+@media (min-width: 768px) {
+    /* Login Page */
+    .login-page .row {
+        align-items: center !important;
+    }
+
+    /* Edit Page */
+    .editUser-page .row {
+        align-items: center;
+    }
+}
+
 @media (max-width: 767px) {
-    main {
+    .main-content {
         padding-bottom: 80px;
     }
     .home-page .card, .editUser-page .card {
