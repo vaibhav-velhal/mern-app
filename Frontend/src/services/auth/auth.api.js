@@ -1,14 +1,26 @@
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 // Registration
-export const registerUser = async (token, userData) => {
+export const registerUser = async (token, 
+                firstName,
+                lastName,
+                email,
+                password,
+                role
+            ) => {
     const res = await fetch(`${BASE_URL}/api/auth/registration`, {
         method: "POST",
         headers: {
             "content-type": "application/json",
             "authorization": `Bearer ${token}`
         },
-        body: JSON.stringify(userData)
+        body: JSON.stringify({
+            firstName,
+            lastName,
+            email,
+            password,
+            role
+        })
     });
 
     const data = await res.json();

@@ -15,16 +15,14 @@ export const getAllRoles = async (token) => {
 }
 
 // Add role
-export const addRole = async (token, newRole) => {
+export const addRole = async (token, role) => {
     const res = await fetch(`${BASE_URL}/api/roles`, {
         method: "POST",
         headers: {
             "content-type": "application/json",
             "authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({
-            role: newRole
-        })
+        body: JSON.stringify({ role })
     });
 
     const data = await res.json();

@@ -15,6 +15,9 @@ function EditUser() {
 
     const navigate = useNavigate();
     const { userId } = useParams();
+
+    // Loader
+    const [isUpdating, setIsUpdating] = useState(false);
     
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -52,18 +55,17 @@ function EditUser() {
     // Handle update
     const handleUpdate = async (event) => {
         event.preventDefault();
-
-        const userData = {
-            firstName,
-            lastName,
-            email,
-            password,
-            newRole
-        };
+        setIsUpdating(true);
         
         try {
             
-            const res = await editUser(userId, userData, token);
+            const res = await editUser(token, userId, 
+                firstName,
+                lastName,
+                email,
+                password,
+                newRole
+            );
     
             if(res?.output?.modifiedCount === 1) {
                 alert(res.msg);
@@ -80,6 +82,8 @@ function EditUser() {
     
         } catch (error) {
             console.log(error);
+        } finally {
+            setIsUpdating(false);
         }
     }
 
@@ -240,9 +244,23 @@ function EditUser() {
                                                     </button>
                                                     <button 
                                                         className="btn btn-primary w-md-100" 
-                                                        type="submit"
+                                                        type="submit" disabled={isUpdating}
                                                     >
-                                                        <IoMdPersonAdd className="mb-1 me-2" />Save Changes
+                                                        {
+                                                            isUpdating ? (
+                                                                <>
+                                                                    <span
+                                                                        className="spinner-border spinner-border-sm"
+                                                                        role="status"
+                                                                        aria-hidden="true"
+                                                                    ></span>
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <IoMdPersonAdd className="mb-1 me-2" />Save Changes
+                                                                </>
+                                                            )
+                                                        }
                                                     </button>
                                                 </div>
                                             </form>

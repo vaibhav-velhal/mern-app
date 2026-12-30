@@ -44,23 +44,29 @@ export const deleteUser = async (userId, token) => {
 }
 
 // Edit a single user
-export const editUser = async (userId, userData, token) => {
-    const res = await fetch(`${BASE_URL}/api/allUsers/${userId}`, {
-        method: "PATCH",
-        headers: {
-            "content-type": "application/json",
-            "authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            firstName: userData.firstName,
-            lastName: userData.lastName,
-            email: userData.email,
-            password: userData.password,
-            role: userData.newRole
-        })
-    });
+export const editUser = async (token, userId, firstName,
+                lastName,
+                email,
+                password,
+                role
+    ) => {
 
-    const data = await res.json();
+        const res = await fetch(`${BASE_URL}/api/allUsers/${userId}`, {
+            method: "PATCH",
+            headers: {
+                "content-type": "application/json",
+                "authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                firstName,
+                lastName,
+                email,
+                password,
+                role
+            })
+        });
 
-    return data;
+        const data = await res.json();
+
+        return data;
 }
