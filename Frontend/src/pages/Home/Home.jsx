@@ -4,6 +4,7 @@ import {
   editProfile,
   deleteProfile,
 } from "./../../services/user/user.api.js";
+import IFrame from "../../components/IFrame/IFrame.jsx";
 
 // Hooks
 import { useEffect, useState } from "react";
@@ -20,6 +21,9 @@ function Home() {
   const { token, user: currentUser, logout } = useAuth();
 
   const [editState, setEditState] = useState(false);
+
+  // Loader
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -70,6 +74,8 @@ function Home() {
       role,
     };
 
+    setIsUpdating(true)
+
     try {
       const res = await editProfile(token, userData);
 
@@ -81,6 +87,8 @@ function Home() {
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -109,24 +117,26 @@ function Home() {
   return (
     <div className="home-page">
       <div className="container pt-5">
-        <h1
-          className={`
-                        ${
-                          currentUser.role == "Admin"
-                            ? "admin-heading"
-                            : currentUser.role == "Manager"
-                              ? "manager-heading"
-                              : currentUser.role == "User"
-                                ? "user-heading"
-                                : null
-                        }
-                    `}
-        >
-          Welcome to {currentUser.role} Dashboard!
-        </h1>
-        <h4 className="mb-4 text-secondary">
-          Hello, {firstName || "Guest"} {lastName}
-        </h4>
+        <header>
+          <h1
+            className={`
+                          ${
+                            currentUser.role == "Admin"
+                              ? "admin-heading"
+                              : currentUser.role == "Manager"
+                                ? "manager-heading"
+                                : currentUser.role == "User"
+                                  ? "user-heading"
+                                  : null
+                          }
+                      `}
+          >
+            Welcome to {currentUser.role} Dashboard!
+          </h1>
+          <h4 className="mb-4 text-secondary">
+            Hello, {firstName || "Guest"} {lastName}
+          </h4>
+        </header>
 
         <section>
           <div className="card bg-light bg-opacity-75 rounded-4">
@@ -141,8 +151,20 @@ function Home() {
                     type="button"
                     className="btn btn-success"
                     onClick={handleSaveBtn}
+                    disabled={isUpdating}
                   >
-                    Save
+                    {
+                      isUpdating ? (
+                          <>
+                              <span
+                                  className="spinner-border spinner-border-sm"
+                                  role="status"
+                                  aria-hidden="true"
+                              ></span>
+                          </>
+                      ) : ( 'Save' )
+                    }
+                    
                   </button>
                   <button
                     type="button"
@@ -367,20 +389,8 @@ function Home() {
           </div>
         </section>
 
-        <section className="my-5">
-          {/* <div className="ratio ratio-16x9 mt-5"> */}
-            <iframe
-              width="560"
-              height="315"
-              src="https://www.youtube.com/embed/qP23O70ve7k?si=m7TYp1PL4eKHsmTx"
-              title="YouTube video player"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          {/* </div> */}
-        </section>
+        {/* <IFrame /> */}
+
       </div>
     </div>
   );
